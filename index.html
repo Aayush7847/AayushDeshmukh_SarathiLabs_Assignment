@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Device Health & Complaint Tracker — monitor field-deployed machines and triage complaints." />
+  <title>FieldOps · Device Health &amp; Complaint Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============ HEADER ============ -->
+  <header class="topbar" role="banner">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">◈</span>
+        <div class="brand-text">
+          <span class="brand-name">FieldOps</span>
+          <span class="brand-sub">Device Health &amp; Complaint Tracker</span>
+        </div>
+      </div>
+      <div class="clock" aria-live="off">
+        <span class="clock-date" id="clockDate">—</span>
+        <span class="clock-time" id="clockTime">—</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="main">
+
+    <!-- ============ SUMMARY ============ -->
+    <section class="summary" aria-label="Fleet summary">
+      <article class="stat" data-tone="neutral">
+        <span class="stat-label">Total Machines</span>
+        <span class="stat-value" id="statTotal">0</span>
+        <span class="stat-foot">Across all sites</span>
+      </article>
+      <article class="stat" data-tone="online">
+        <span class="stat-label">Online</span>
+        <span class="stat-value" id="statOnline">0</span>
+        <span class="stat-foot">Reporting normally</span>
+      </article>
+      <article class="stat" data-tone="offline">
+        <span class="stat-label">Offline</span>
+        <span class="stat-value" id="statOffline">0</span>
+        <span class="stat-foot">Not reachable</span>
+      </article>
+      <article class="stat" data-tone="open">
+        <span class="stat-label">Open Complaints</span>
+        <span class="stat-value" id="statOpen">0</span>
+        <span class="stat-foot">Open + in progress</span>
+      </article>
+    </section>
+
+    <!-- ============ MACHINES ============ -->
+    <section class="panel" aria-labelledby="machinesHeading">
+      <div class="panel-head">
+        <h2 id="machinesHeading" class="panel-title">
+          <span class="panel-eyebrow">Section 1</span>
+          Device Health
+        </h2>
+        <p class="panel-note" id="machineCount">—</p>
+      </div>
+
+      <div class="controls">
+        <div class="search">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="machineSearch"
+            class="search-input"
+            placeholder="Search by ID, name, or location…"
+            autocomplete="off"
+            aria-label="Search machines by ID, name, or location"
+          />
+        </div>
+        <div class="filters" role="group" aria-label="Filter machines by status" id="machineFilters">
+          <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+          <button class="chip" data-filter="online" aria-pressed="false">Online</button>
+          <button class="chip" data-filter="offline" aria-pressed="false">Offline</button>
+          <button class="chip" data-filter="attention" aria-pressed="false">Needs Attention</button>
+        </div>
+      </div>
+
+      <div class="machine-grid" id="machineGrid"></div>
+      <p class="empty" id="machineEmpty" hidden>No machines match your search or filter.</p>
+    </section>
+
+    <!-- ============ COMPLAINTS ============ -->
+    <section class="panel" aria-labelledby="complaintsHeading">
+      <div class="panel-head">
+        <h2 id="complaintsHeading" class="panel-title">
+          <span class="panel-eyebrow">Section 2</span>
+          Complaint Tracker
+        </h2>
+        <p class="panel-note" id="complaintCount">—</p>
+      </div>
+
+      <div class="complaint-layout">
+        <!-- ---- Form ---- -->
+        <form class="complaint-form" id="complaintForm" novalidate>
+          <h3 class="form-title">Log a Complaint</h3>
+
+          <div class="field">
+            <label for="fMachine">Machine <span class="req" aria-hidden="true">*</span></label>
+            <select id="fMachine" name="machine" required aria-required="true">
+              <option value="">Select a machine…</option>
+            </select>
+            <span class="error" data-error-for="fMachine" role="alert"></span>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="fIssue">Issue Type <span class="req" aria-hidden="true">*</span></label>
+              <select id="fIssue" name="issue" required aria-required="true">
+                <option value="">Select…</option>
+                <option>Machine Offline</option>
+                <option>Payment Issue</option>
+                <option>Product Stuck</option>
+                <option>Cooling Issue</option>
+                <option>Refill Required</option>
+                <option>Other</option>
+              </select>
+              <span class="error" data-error-for="fIssue" role="alert"></span>
+            </div>
+
+            <div class="field">
+              <label for="fPriority">Priority <span class="req" aria-hidden="true">*</span></label>
+              <select id="fPriority" name="priority" required aria-required="true">
+                <option value="">Select…</option>
+                <option>Low</option>
+                <option>Medium</option>
+                <option>High</option>
+              </select>
+              <span class="error" data-error-for="fPriority" role="alert"></span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fDescription">Description <span class="req" aria-hidden="true">*</span></label>
+            <textarea
+              id="fDescription"
+              name="description"
+              rows="3"
+              required
+              aria-required="true"
+              placeholder="Describe what's happening with the machine…"
+              maxlength="500"
+            ></textarea>
+            <span class="error" data-error-for="fDescription" role="alert"></span>
+          </div>
+
+          <div class="field">
+            <label for="fStatus">Status</label>
+            <select id="fStatus" name="status">
+              <option selected>Open</option>
+              <option>In Progress</option>
+              <option>Resolved</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary" id="submitBtn">＋ Add Complaint</button>
+          <p class="form-success" id="formSuccess" role="status" hidden></p>
+        </form>
+
+        <!-- ---- List ---- -->
+        <div class="complaint-side">
+          <div class="filters" role="group" aria-label="Filter complaints by status" id="complaintFilters">
+            <button class="chip is-active" data-filter="all" aria-pressed="true">All</button>
+            <button class="chip" data-filter="Open" aria-pressed="false">Open</button>
+            <button class="chip" data-filter="In Progress" aria-pressed="false">In Progress</button>
+            <button class="chip" data-filter="Resolved" aria-pressed="false">Resolved</button>
+          </div>
+
+          <div class="complaint-list" id="complaintList"></div>
+          <p class="empty" id="complaintEmpty" hidden>No complaints found.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer" role="contentinfo">
+    <div class="wrap footer-inner">
+      <span>FieldOps · Internal operations tool</span>
+      <span class="footer-meta">Sarathi Labs Assignment · Vanilla HTML · CSS · JS</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
